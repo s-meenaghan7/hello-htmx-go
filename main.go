@@ -2,47 +2,28 @@ package main
 
 import (
 	"fmt"
+	"log"
+	"math/rand"
 	"net/http"
 )
 
 func main() {
-	http.HandleFunc("/", homeHandler)
+	fs := http.FileServer(http.Dir("./static"))
+	http.Handle("/", fs)
+
 	http.HandleFunc("/hello", helloHandler)
 
 	port := ":8080"
 	fmt.Printf("Server running at http://localhost%s\n", port)
-	http.ListenAndServe(port, nil)
-}
-
-func homeHandler(w http.ResponseWriter, r *http.Request) {
-	html := `
-	<!DOCTYPE html>
-	<html>
-	<head>
-		<title>Go + htmx</title>
-		<script src="https://unpkg.com/htmx.org@1.9.10"></script>
-	</head>
-	<body>
-		<h1>Hello World</h1>
-
-		<button 
-			hx-get="/hello?name=Sean"
-			hx-target="#result"
-			hx-swap="innerHTML">
-			Click Me
-		</button>
-
-		<div id="result"></div>
-	</body>
-	</html>
-	`
-	fmt.Fprint(w, html)
+	log.Fatal(http.ListenAndServe(port, nil))
 }
 
 func helloHandler(w http.ResponseWriter, r *http.Request) {
 	name := r.URL.Query().Get("name")
 	if name == "" {
-		name = "friend"
+		names := []string{"friend", "buddy", "pal", "no-name", "world"}
+		name = names[rand.Intn(len(names))]
 	}
-	fmt.Fprintf(w, "<h1>Hello, %s!</h1>", name)
+	w.Header().Set("Content-Type", "text/html")
+	fmt.Fprintf(w, "<p class='response'>Hello, %s! 👋</p>", name)
 }

@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Go + htmx</title>
+
+    <link
+      rel="stylesheet"
+      href="/styles.css"
+    />
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Go + htmx</h1>
+
+      <input
+        type="text"
+        id="nameInput"
+        name="name"
+        placeholder="Enter your name"
+        class="text-input"
+      />
+
+      <button
+        hx-get="/hello"
+        hx-target="#result"
+        hx-swap="innerHTML"
+        hx-include="#nameInput"
+      >
+        Say Hello
+      </button>
+
+      <div id="result"></div>
+    </div>
+  </body>
+</html>
